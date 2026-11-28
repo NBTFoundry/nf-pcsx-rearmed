@@ -156,13 +156,14 @@ Changed from the phone app or NBT Manager's settings page; they apply at once.
 ## Bridge
 
 The package carries the guest (built with the NBT toolchain, run by NBT
-Manager's `nbt-runner`) and declares bridge 1.7: `show`, `controller`, `files`
-and `runner` required, `status`, `live-settings` and `gamepad` optional, and
+Manager's `nbt-runner`) and declares bridge 1.11: `show`, `controller`, `files`
+and `runner` required, `status`, `live-settings`, `gamepad` and `companion`
+(the phone page) optional, and
 the files policy
 `cue,bin,img,iso,chd,pbp,m3u,mdf,mds,ccd,sub,sbi,toc,cbn,exe|2048|16384|folders=m3u,cue,ccd,mds,toc`
 (a folder or archive with one of those is one game, imported whole). It also
 carries what the phone app shows before an install (the PCSX ReARMed version,
-the project, the licence, notices), so it needs NBT Manager 0.3.1 or later.
+the project, the licence, notices), so it needs NBT Manager 0.8.0 or later.
 PCSX ReARMed reports the game played as its status. NBT Manager keeps its
 standard error as its log (shown, shared and cleared from the phone app); the
 Debug log setting adds tracing and the core's debug messages.
@@ -188,7 +189,7 @@ BIOS is needed.
 
 Head unit: PCSX ReARMed is GPL, so the application is a **guest**
 (`sdk/docs/native-apps.md`): built with the NBT toolchain and run as its own
-process by the `nbt-runner` NBT Manager ships (bridge 1.7, `runner`).
+process by the `nbt-runner` NBT Manager ships (`runner`).
 
 ```sh
 make -j"$(nproc)" guest                                  # build/nbt-pcsx.guest
