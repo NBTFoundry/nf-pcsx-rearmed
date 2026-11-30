@@ -203,7 +203,7 @@ vm-test: $(NBT_SDK_RUNNER) $(GUEST_APP) $(VM_DISC)
 		-c "waitfor /none 10" -c "slay -s TERM nbt-runner" -c "waitfor /none 3" \
 		-c "$(VM_PLAY) nbt-runner --nbt-payload /proc/boot/$(notdir $(GUEST_APP)) --game Test.iso &" \
 		-c "waitfor /none 60" -c "slay -s TERM nbt-runner" -c "waitfor /none 3" \
-		-x 'stage: check' -x 'game Test\.iso: ' -x 'core: Mapped' -x 'fake-gl: closed: [1-9][0-9]* frames' \
+		-x 'stage: check' -x 'game: [0-9]*x[0-9]*, ' -x 'core: Mapped' -x 'fake-gl: closed: [1-9][0-9]* frames' \
 		-x 'runner: guest exited status=0' \
 		$^
 

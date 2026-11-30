@@ -248,7 +248,7 @@ anonymous and executable memory for the recompiler (`mmap`, `mprotect`,
 `__clear_cache`), thread scheduling attributes and `getauxval` (NBT toolchain
 1.1.0 and the SDK's module runtime).
 
-Two upstream changes, on the `clang-asm` branch of the
+Three upstream changes, on the `clang-asm` branch of the
 [NBTFoundry fork](https://github.com/NBTFoundry/pcsx_rearmed) (from `r26l`)
 until upstream takes them:
 
@@ -257,6 +257,11 @@ until upstream takes them:
 - the recompiler's assembly `get_reg` loads unaligned words; without
   unaligned access (`__ARM_FEATURE_UNALIGNED`), the C version is used. The
   SDK's VM faults on unaligned accesses.
+- the NEON renderer wrote two pixels at a time at odd pixel addresses
+  (`vst1.u32`, `str` on the 16-bit frame buffer): byte elements and 16-bit
+  stores instead. The head unit and the VM refuse such accesses (`SIGBUS`);
+  the test disc draws every kind of primitive from odd columns to catch them
+  (`make vm-test`).
 
 ## Releases
 

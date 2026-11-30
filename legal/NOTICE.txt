@@ -379,7 +379,7 @@ Public License instead of this License.
 
 ========================================================================
 
-PCSX ReARMed r26l-2-gfa1387b1, the emulator (third_party/pcsx_rearmed)
+PCSX ReARMed r26l-3-g0ce45e3b, the emulator (third_party/pcsx_rearmed)
 https://github.com/notaz/pcsx_rearmed; GNU GPL version 2 or later (above). Its authors:
 
 (C) 1999-2003 PCSX Team

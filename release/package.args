@@ -44,7 +44,7 @@ debug_log|Debug log|off|off,on
 # (tools/package_version.py: `make package-args`; `make test` checks it), the
 # project, the licence and the notices.
 --property
-PCSX ReARMed|r26 (fa1387b)
+PCSX ReARMed|r26 (0ce45e3)
 --property
 Project|PCSX ReARMed (https://github.com/notaz/pcsx_rearmed)
 --property

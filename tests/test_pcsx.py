@@ -29,10 +29,61 @@ XBOX = 1
 MARKER = b"NBT PCSX RUNS OK"
 
 
+def draw_list() -> bytes:
+    """GP0 words that take the renderer through its paths: triangles, quads,
+    rectangles and lines, flat and shaded, plain and textured at each colour
+    depth, opaque and in each blend mode, with and without dithering and the
+    mask bits, from odd and even columns at widths around its 8- and 16-pixel
+    blocks. A head unit refuses word accesses at odd pixel addresses: this is
+    what finds them (in the VM too)."""
+    words = [0x02303030, 0 << 16 | 320, 256 << 16 | 256]  # texels and CLUT: not transparent
+    clut = (0 << 6 | 320 // 16) << 16
+
+    def xy(x, y):
+        return (y & 0x7FF) << 16 | (x & 0x7FF)
+
+    row = 0
+    for mask in (0, 1, 2):
+        words.append(0xE6000000 | mask)
+        for dither in (0, 1):
+            for depth in (0, 1, 2):
+                for blend in (0, 1, 2, 3):
+                    page = 5 | blend << 5 | depth << 7 | dither << 9 | 1 << 10
+                    words.append(0xE1000000 | page)
+                    tp = page << 16
+                    for x in (1, 2):
+                        for w in (1, 3, 8, 9, 17, 33):
+                            y = 8 + row % 200
+                            row += 7
+                            a, b, c, d = xy(x, y), xy(x + w, y), xy(x, y + 5), xy(x + w, y + 5)
+                            ta, tb, tc, td = 0x0101, 0x0101 + w, 0x0601, 0x0601 + w
+                            for semi in (0, 0x02000000):
+                                words += [0x20405060 | semi, a, b, c]
+                                words += [0x30405060 | semi, a, 0x00706050, b, 0x00203040, c]
+                                words += [0x28405060 | semi, a, b, c, d]
+                                words += [0x24808080 | semi, a, clut | ta, b, tp | tb, c, tc]
+                                words += [0x25808080 | semi, a, clut | ta, b, tp | tb, c, tc]
+                                words += [0x34405060 | semi, a, clut | ta, 0x00706050, b, tp | tb,
+                                          0x00203040, c, tc]
+                                words += [0x2C808080 | semi, a, clut | ta, b, tp | tb, c, tc, d, td]
+                                words += [0x3C405060 | semi, a, clut | ta, 0x00706050, b, tp | tb,
+                                          0x00203040, c, tc, 0x00102030, d, td]
+                                words += [0x60405060 | semi, a, 5 << 16 | w]
+                                words += [0x64808080 | semi, a, clut | ta, 5 << 16 | w]
+                                words += [0x65808080 | semi, a, clut | ta, 5 << 16 | w]
+                                words += [0x68405060 | semi, a, 0x70405060 | semi, a, 0x78405060 | semi, a]
+                                words += [0x74808080 | semi, a, clut | ta, 0x7C808080 | semi, a, clut | ta]
+                                words += [0x40405060 | semi, a, d]
+                                words += [0x50405060 | semi, a, 0x00706050, d]
+                            words += [0x80000000, a, xy(x + 40, y), 5 << 16 | w]  # VRAM to VRAM
+    words += [0xE6000000, 0xE1000400]
+    return struct.pack(f"<{len(words)}I", *words)
+
+
 def mips_program() -> bytes:
-    """MIPS R3000 code: turns the display on, fills the screen blue, writes
-    the complement of MARKER to RAM, then loops."""
-    T0, T1, T2, T3 = 8, 9, 10, 11
+    """MIPS R3000 code: turns the display on, fills the screen blue, sends
+    draw_list(), writes the complement of MARKER to RAM, then loops."""
+    T0, T1, T2, T3, T4 = 8, 9, 10, 11, 12
     code = []
 
     def li(reg, value):
@@ -49,13 +100,24 @@ def mips_program() -> bytes:
     for command in (0xE3000000, 0xE403BD3F, 0xE5000000, 0x02FF0000, 0x00000000, 0x00F00140):
         li(T1, command)  # GP0: drawing area, offset, fill 320x240 blue
         sw(T1, 0x1810, T0)
+    draws = draw_list()
+    # The list follows the code: 9 words here, 4 per MARKER word, 2 to loop.
+    table = 0x80010000 + 4 * (len(code) + 9 + 4 * (len(MARKER) // 4) + 2 + 2)
+    li(T3, table)
+    li(T4, table + len(draws))
+    code.append(0x8C000000 | T3 << 21 | T1 << 16)  # lw t1, 0(t3)
+    code.append(0x24000000 | T3 << 21 | T3 << 16 | 4)  # addiu t3, t3, 4 (the load's delay)
+    sw(T1, 0x1810, T0)
+    code.append(0x14000000 | T3 << 21 | T4 << 16 | 0xFFFC)  # bne t3, t4, the lw
+    code.append(0)  # nop
     li(T3, 0x80100000)
     for i, (word,) in enumerate(struct.iter_unpack("<I", MARKER)):
         li(T1, word)
         code.append(T1 << 21 | T2 << 11 | 0x27)  # nor t2, t1, zero
         sw(T2, 4 * i, T3)
     code += [0x1000FFFF, 0]  # b . ; nop
-    return struct.pack(f"<{len(code)}I", *code)
+    assert 0x80010000 + 4 * len(code) == table
+    return struct.pack(f"<{len(code)}I", *code) + draws
 
 
 def ps_exe() -> bytes:
