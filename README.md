@@ -38,8 +38,10 @@ games and BIOS files you own.
 
 ## Status
 
-Built and tested on the desktop and in the SDK's VM under QEMU; not yet tested
-in a car.
+Runs in a car (BMW G31, NBT Evo) since 0.2.0: games play, with sound and a
+pad. Not run there yet: 0.2.1's faster picture and 0.2.2's saves written in
+the background. In that car, without a BIOS file, a game froze as it saved to
+its memory card: see [BIOS](#bios).
 
 ## Adding games
 
@@ -92,11 +94,37 @@ half the size of a `.cue` and its tracks, with nothing to unpack:
 Copy the `.chd` or `.pbp` files to the stick, loose or in a folder: each is
 one game.
 
-**BIOS:** without one, PCSX ReARMed uses its own replacement (HLE), which runs
-most games. For better compatibility, add a BIOS dump of your console with the
-games, named as PCSX ReARMed looks for it: `scph5500.bin`, `scph5501.bin`,
-`scph5502.bin` (Japan, America, Europe), `scph1001.bin`, `scph7001.bin`,
-`scph101.bin` or `psxonpsp660.bin`.
+## BIOS
+
+PCSX ReARMed runs without a PlayStation BIOS, on its own replacement (HLE).
+Most games start with it, but it is not the console's:
+
+- **Memory cards are its weak point.** A game may not see the card, may refuse
+  to save, or may stop while it saves. Save states (pause menu) do not depend
+  on it and work either way.
+- Some games do not start, or stop at a later point.
+- When that happens, add a BIOS file before reporting a problem.
+
+**Add one from the phone** (a BIOS file is 512 KB):
+
+1. Give the file a `.bin` name, best one PCSX ReARMed looks for first, in
+   lower case: `scph5502.bin` (Europe), `scph5501.bin` (America),
+   `scph5500.bin` (Japan), or `scph1001.bin`, `scph7001.bin`, `scph101.bin`,
+   `psxonpsp660.bin`. Under another `.bin` name a real dump is found too.
+2. NBT Manager app › your car › PCSX ReARMed › **Files** › **Add files**, and
+   choose it.
+3. Start a game again: the notice "No PlayStation BIOS file" no longer shows,
+   and the log (Show log) says `found … BIOS file`.
+
+From a USB stick it works as a game does: put the file on the stick, then
+**Files** › **Import from a USB stick**. The BIOS setting stays on `auto`;
+`hle` goes back to the replacement. One file is enough; the file matching the
+game's region is the safest.
+
+**Yours to provide.** No BIOS is included, and none can be asked for here: the
+BIOS is Sony's copyrighted software. Use only a dump of a console you own,
+where your law allows it. A file that is not a BIOS dump is ignored (the log
+says `skipping`), and the notice stays.
 
 ## Playing
 
@@ -105,7 +133,8 @@ the pause menu has Resume, Save state, Load state, the slot (1 to 4), the disc
 (for a game on several discs: choosing it puts in the next one), Reset, Choose
 another game and Quit. Memory card 1 is saved when it changes (at most every
 10 seconds) and on leaving; it and the states stay in PCSX ReARMed's data
-folder across updates.
+folder across updates. Saving to the memory card inside a game is reliable
+only with a [BIOS](#bios) file; a save state works without one.
 
 ## Controls
 
