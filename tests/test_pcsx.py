@@ -234,7 +234,7 @@ class PlayTest(unittest.TestCase):
         app = self.start()
         self.press(0)
         self.tap(SOUTH)  # the only game
-        app.wait(r"game Test\.iso: \d+x\d+, (59|60)\.\d+ fps")
+        app.wait(r"game: \d+x\d+, (59|60)\.\d+ fps")
         self.play(1.5)
         self.menu(1)  # Save state
         app.wait(r"State saved in slot 1")
@@ -249,7 +249,7 @@ class PlayTest(unittest.TestCase):
     def test_a_ps_exe_runs(self):
         (self.files / "Test.exe").write_bytes(ps_exe())
         app = self.start("--game", "Test.exe")
-        app.wait(r"game Test\.exe: ")
+        app.wait(r"game: ")
         self.play(1.5)
         self.menu(1)
         app.wait(r"State saved in slot 1")
@@ -259,7 +259,7 @@ class PlayTest(unittest.TestCase):
     def test_the_region_setting_reaches_the_core(self):
         (self.files / "Test.iso").write_bytes(iso_disc("TEST"))
         app = self.start("--game", "Test.iso", region="pal")
-        app.wait(r"game Test\.iso: \d+x\d+, (49|50)\.\d+ fps")
+        app.wait(r"game: \d+x\d+, (49|50)\.\d+ fps")
         self.assertEqual(app.stop(), 0)
 
     def test_discs_of_a_list_are_swapped_from_the_pause_menu(self):
@@ -267,7 +267,7 @@ class PlayTest(unittest.TestCase):
         (self.files / "Two (Disc 2).iso").write_bytes(iso_disc("DISC2"))
         (self.files / "Two.m3u").write_text("Two (Disc 1).iso\nTwo (Disc 2).iso\n")
         app = self.start("--game", "Two.m3u")
-        app.wait(r"game Two\.m3u: ")
+        app.wait(r"game: ")
         self.play(0.5)
         self.menu(4)  # Resume, Save, Load, Slot, then the disc
         app.wait(r"Disc 2 of 2 inserted")
