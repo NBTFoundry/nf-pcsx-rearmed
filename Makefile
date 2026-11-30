@@ -32,9 +32,10 @@ endif
 CORE_SRC := third_party/pcsx_rearmed
 CORE_GIT_DIR := $(shell git -C $(CORE_SRC) rev-parse --absolute-git-dir 2>/dev/null)
 CORE_LIB_NAME := libpcsx_rearmed.a
-# The libretro core: the software renderer gpu_unai, no physical CD-ROM, no
+# The libretro core: the software renderer gpu_neon (NEON assembly in the
+# guest, its C and SSE version on the desktop), no physical CD-ROM, no
 # libretro VFS, no shared libraries (-DNO_DYLIB: plugins are built in).
-CORE_MAKE_ARGS := platform=unix STATIC_LINKING=1 TARGET=$(CORE_LIB_NAME) BUILTIN_GPU=unai \
+CORE_MAKE_ARGS := platform=unix STATIC_LINKING=1 TARGET=$(CORE_LIB_NAME) BUILTIN_GPU=neon \
 	HAVE_PHYSICAL_CDROM=0 USE_LIBRETRO_VFS=0 fpic=
 core_dir = $(BUILD_DIR)/core/$(1)
 core_lib = $(call core_dir,$(1))/$(CORE_LIB_NAME)
@@ -73,10 +74,13 @@ CORE_ARGS_asan := DYNAREC=0 DEBUG_ASAN=1
 $(call core_lib,asan): FORCE
 	$(call core_build,asan)
 
-# The guest: the ARM dynarec (ari64) in ARM state, no NEON, with the NBT
-# toolchain's flags and runtime (sdk/module/flags.mk).
-CORE_ENV_guest = CFLAGS="$(NBT_MOD_CFLAGS) -DNO_DYLIB"
-CORE_ARGS_guest = CC="$(NBT_MOD_CC)" CXX="$(NBT_MOD_CXX)" AR="$(NBT_MOD_AR)" ARCH=arm DYNAREC=ari64 HAVE_NEON_ASM=0
+# The guest: the ARM dynarec (ari64) in ARM state, with the NBT toolchain's
+# flags and runtime (sdk/module/flags.mk) and NEON on top (-mfpu=neon after
+# the toolchain's VFPv3-D16: same calling convention): upstream's NEON
+# assembly for the renderer, the sound mixer, the GTE and the colour
+# conversion.
+CORE_ENV_guest = CFLAGS="$(NBT_MOD_CFLAGS) -mfpu=neon -DNO_DYLIB"
+CORE_ARGS_guest = CC="$(NBT_MOD_CC)" CXX="$(NBT_MOD_CXX)" AR="$(NBT_MOD_AR)" ARCH=arm DYNAREC=ari64 HAVE_NEON_ASM=1
 $(call core_lib,guest): FORCE | nbt-sdk-mod
 	$(call core_build,guest)
 

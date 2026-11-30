@@ -210,8 +210,11 @@ a head unit", says what building it takes). `make notice` writes
 Upstream's own `Makefile.libretro` builds the core, unchanged, as a static
 library: in a copy of the submodule per build kind under `build/core/`
 (upstream writes its objects next to its sources and sets flags per object),
-with the ARM dynarec (`ari64`) in ARM state, the `gpu_unai` software renderer,
-no NEON, no physical CD-ROM and no `dlopen`. The guest needs from the stack:
+with the ARM dynarec (`ari64`) in ARM state, the `gpu_neon` software renderer
+and upstream's NEON assembly (renderer, sound mixer, GTE, colour conversion;
+`-mfpu=neon` on top of the toolchain's flags, for the core only), no physical
+CD-ROM and no `dlopen`. The desktop builds use the same renderer in its C
+and SSE version. The guest needs from the stack:
 anonymous and executable memory for the recompiler (`mmap`, `mprotect`,
 `__clear_cache`), thread scheduling attributes and `getauxval` (NBT toolchain
 1.1.0 and the SDK's module runtime).
@@ -240,8 +243,9 @@ SDK commit both build against: [SDK
 
 ## To confirm on the head unit
 
-- Full speed with sound (Show FPS): otherwise Frame skip, the GPU thread, then
-  NEON (`port-perf`) once the car session allows it.
+- Full speed with sound (Show FPS), with the NEON renderer: otherwise the GPU
+  thread, then Frame skip. Corrupted pictures or a crash right after a game
+  starts would point at NEON on the head unit.
 - The recompiler's memory (executable `.bss`, `__clear_cache`) on the car,
   as in the VM.
 - Disc images read from the hard disk while playing; a disc swap.
