@@ -57,3 +57,8 @@ No BIOS or game is included.
 --text=
 --text
 Source, licences and notices: https://github.com/NBTFoundry/nf-pcsx-rearmed
+
+--icon
+release/icon.png
+--name
+PCSX ReARMed
