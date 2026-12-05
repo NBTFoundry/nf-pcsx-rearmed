@@ -53,7 +53,7 @@ per line. Files of up to 2 GiB each, 16 GiB in all (NBT Manager's `files`
 capability).
 
 - **From a USB stick** (discs are too big for the phone, which sends at most
-  64 MiB): on the car, hold the push on PCSX ReARMed in NBT Manager, then
+  64 MiB): on the car, hold the push on PCSX in NBT Manager, then
   **Files** › **Import from a USB stick**. One game is a folder or an archive:
   - a **folder** holding a game's files with its `.cue` sheet (or `.m3u`
     list, `.ccd`, `.mds`, `.toc`): `Tekken 3/` with `Tekken 3.cue` and its
@@ -66,7 +66,7 @@ capability).
   Choose one entry or **Import all**. On the car the Files page lists a game
   folder as one entry; deleting it deletes the whole game.
 - **From the phone:** small files only (an `.m3u`, an `.sbi`, a BIOS file):
-  the NBT Manager app, the car, PCSX ReARMed, **Files**, **Add files**.
+  the NBT Manager app, the car, PCSX, **Files**, **Add files**.
 
 The game list shows one entry per game: a file that starts a game, or a game
 folder, which starts at its `.m3u` list, else its `.cue` sheet (or `.ccd`,
@@ -111,7 +111,7 @@ Most games start with it, but it is not the console's:
    lower case: `scph5502.bin` (Europe), `scph5501.bin` (America),
    `scph5500.bin` (Japan), or `scph1001.bin`, `scph7001.bin`, `scph101.bin`,
    `psxonpsp660.bin`. Under another `.bin` name a real dump is found too.
-2. NBT Manager app › your car › PCSX ReARMed › **Files** › **Add files**, and
+2. NBT Manager app › your car › PCSX › **Files** › **Add files**, and
    choose it.
 3. Start a game again: the notice "No PlayStation BIOS file" no longer shows,
    and the log (Show log) says `found … BIOS file`.
