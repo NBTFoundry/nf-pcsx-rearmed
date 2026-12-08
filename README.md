@@ -248,7 +248,7 @@ anonymous and executable memory for the recompiler (`mmap`, `mprotect`,
 `__clear_cache`), thread scheduling attributes and `getauxval` (NBT toolchain
 1.1.0 and the SDK's module runtime).
 
-Three upstream changes, on the `clang-asm` branch of the
+Core changes on the `clang-asm` branch of the
 [NBTFoundry fork](https://github.com/NBTFoundry/pcsx_rearmed) (from `r26l`)
 until upstream takes them:
 
@@ -262,6 +262,9 @@ until upstream takes them:
   stores instead. The head unit and the VM refuse such accesses (`SIGBUS`);
   the test disc draws every kind of primitive from odd columns to catch them
   (`make vm-test`).
+- Unaligned reads and writes in mapped PlayStation memory use byte accesses.
+  The memory test checks that they preserve the surrounding bytes and follow
+  RAM mirrors.
 
 ## Releases
 

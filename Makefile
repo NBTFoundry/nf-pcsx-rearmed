@@ -136,15 +136,24 @@ $(BUILD_DIR)/controls-asan: tests/controls_test.cpp src/controls.cpp src/control
 	$(CXX) $(APP_INC) $(APP_CXXFLAGS) $(ASAN_FLAGS) -fsanitize=undefined tests/controls_test.cpp \
 		src/controls.cpp $(NBT_SDK_FRONT_ASAN_LIBS) $(LDFLAGS) $(NBT_SDK_HOST_LDLIBS) -o $@
 
-test: host
+CORE_TEST_INC := -I$(CORE_SRC) -I$(CORE_SRC)/include -I$(CORE_SRC)/deps/libretro-common/include
+$(BUILD_DIR)/memory-test: tests/memory_test.c $(call core_lib,host)
+	$(CC) $(CORE_TEST_INC) $^ $(LDFLAGS) $(CORE_HOST_LDLIBS) -o $@
+
+$(BUILD_DIR)/memory-asan: tests/memory_test.c $(call core_lib,asan)
+	$(CC) $(CORE_TEST_INC) $(ASAN_FLAGS) $^ $(LDFLAGS) $(CORE_HOST_LDLIBS) -o $@
+
+test: host $(BUILD_DIR)/memory-test
 	python3 tools/package_version.py --check release/package.args
 	$(BUILD_DIR)/controls-test
+	$(BUILD_DIR)/memory-test
 	NBT_PCSX_APP=$(abspath $(HOST_APP)) NBT_MGR_DIR=$(abspath $(NBT_MGR_DIR)) \
 		python3 -m unittest discover -s tests -v
 
-test-asan: $(ASAN_APP) $(BUILD_DIR)/controls-asan
+test-asan: $(ASAN_APP) $(BUILD_DIR)/controls-asan $(BUILD_DIR)/memory-asan
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
 		$(BUILD_DIR)/controls-asan
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD_DIR)/memory-asan
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
 		NBT_PCSX_APP=$(abspath $(ASAN_APP)) NBT_MGR_DIR=$(abspath $(NBT_MGR_DIR)) \
 		python3 -m unittest discover -s tests -v -k Play
