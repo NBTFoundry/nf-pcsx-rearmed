@@ -37,6 +37,7 @@ CORE_LIB_NAME := libpcsx_rearmed.a
 # libretro VFS, no shared libraries (-DNO_DYLIB: plugins are built in).
 CORE_MAKE_ARGS := platform=unix STATIC_LINKING=1 TARGET=$(CORE_LIB_NAME) BUILTIN_GPU=neon \
 	HAVE_PHYSICAL_CDROM=0 USE_LIBRETRO_VFS=0 fpic=
+CORE_DEFS := -DNO_DYLIB -DNBT_PCSX_DIAGNOSTICS
 core_dir = $(BUILD_DIR)/core/$(1)
 core_lib = $(call core_dir,$(1))/$(CORE_LIB_NAME)
 
@@ -64,12 +65,12 @@ FORCE:
 
 # Host and sanitizer builds: the interpreter (upstream's x86 dynarec is
 # lightrec, which the head unit does not use).
-CORE_ENV_host := CFLAGS="-DNO_DYLIB"
+CORE_ENV_host := CFLAGS="$(CORE_DEFS)"
 CORE_ARGS_host := DYNAREC=0
 $(call core_lib,host): FORCE
 	$(call core_build,host)
 
-CORE_ENV_asan := CFLAGS="-DNO_DYLIB -fno-omit-frame-pointer"
+CORE_ENV_asan := CFLAGS="$(CORE_DEFS) -fno-omit-frame-pointer"
 CORE_ARGS_asan := DYNAREC=0 DEBUG_ASAN=1
 $(call core_lib,asan): FORCE
 	$(call core_build,asan)
@@ -79,7 +80,7 @@ $(call core_lib,asan): FORCE
 # the toolchain's VFPv3-D16: same calling convention): upstream's NEON
 # assembly for the renderer, the sound mixer, the GTE and the colour
 # conversion.
-CORE_ENV_guest = CFLAGS="$(NBT_MOD_CFLAGS) -mfpu=neon -DNO_DYLIB"
+CORE_ENV_guest = CFLAGS="$(NBT_MOD_CFLAGS) -mfpu=neon $(CORE_DEFS)"
 CORE_ARGS_guest = CC="$(NBT_MOD_CC)" CXX="$(NBT_MOD_CXX)" AR="$(NBT_MOD_AR)" ARCH=arm DYNAREC=ari64 HAVE_NEON_ASM=1
 $(call core_lib,guest): FORCE | nbt-sdk-mod
 	$(call core_build,guest)
@@ -213,6 +214,7 @@ vm-test: $(NBT_SDK_RUNNER) $(GUEST_APP) $(VM_DISC)
 		-c "$(VM_PLAY) nbt-runner --nbt-payload /proc/boot/$(notdir $(GUEST_APP)) --game Test.iso &" \
 		-c "waitfor /none 60" -c "slay -s TERM nbt-runner" -c "waitfor /none 3" \
 		-x 'stage: check' -x 'game: [0-9]*x[0-9]*, ' -x 'core: Mapped' -x 'fake-gl: closed: [1-9][0-9]* frames' \
+		-x 'core: emulation cpu=dynarec bios=hle video=ntsc .*media=disc disc=0 state_loaded=0' \
 		-x 'runner: guest exited status=0' \
 		$^
 

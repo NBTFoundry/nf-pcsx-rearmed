@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = Path(os.environ.get("NBT_PCSX_APP", ROOT / "build/nbt-pcsx-host"))
 MGR_DIR = Path(os.environ.get("NBT_MGR_DIR", ROOT.parent / "manager"))
 
-SOUTH, VIEW, MENU, DOWN = 1 << 0, 1 << 6, 1 << 7, 1 << 12
+SOUTH, EAST, VIEW, MENU, DOWN = 1 << 0, 1 << 1, 1 << 6, 1 << 7, 1 << 12
 XBOX = 1
 
 # What the program computes into RAM at 0x80100000: the complement of these
@@ -296,6 +296,8 @@ class PlayTest(unittest.TestCase):
         app = self.start()
         self.press(0)
         self.tap(SOUTH)  # the only game
+        app.wait(r"\[pcsx\] core: emulation cpu=interpreter bios=hle video=ntsc "
+                 r"gpu_thread_pref=(auto|on|off) media=disc disc=0 state_loaded=0$")
         app.wait(r"game: \d+x\d+, (59|60)\.\d+ fps")
         self.play(1.5)
         self.menu(1)  # Save state
@@ -305,6 +307,7 @@ class PlayTest(unittest.TestCase):
         self.assertIn(complement(MARKER), state)  # the program ran from the disc
         self.menu(2)  # Load state
         app.wait(r"State of slot 1 loaded")
+        app.wait(r"\[pcsx\] core: emulation .*media=disc disc=0 state_loaded=1$")
         self.assertEqual(app.stop(), 0)
         self.assertEqual((self.data / "last-game").read_bytes(), b"Test.iso")
 
@@ -321,6 +324,7 @@ class PlayTest(unittest.TestCase):
     def test_the_region_setting_reaches_the_core(self):
         (self.files / "Test.iso").write_bytes(iso_disc("TEST"))
         app = self.start("--game", "Test.iso", region="pal")
+        app.wait(r"\[pcsx\] core: emulation .*video=pal ")
         app.wait(r"game: \d+x\d+, (49|50)\.\d+ fps")
         self.assertEqual(app.stop(), 0)
 
@@ -333,6 +337,8 @@ class PlayTest(unittest.TestCase):
         self.play(0.5)
         self.menu(4)  # Resume, Save, Load, Slot, then the disc
         app.wait(r"Disc 2 of 2 inserted")
+        self.tap(EAST)  # back to the game
+        app.wait(r"\[pcsx\] core: emulation .*media=disc disc=1 state_loaded=0$")
         self.play(0.5)
         self.assertEqual(app.stop(), 0)
 
