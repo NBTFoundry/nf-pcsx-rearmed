@@ -128,13 +128,16 @@ says `skipping`), and the notice stays.
 
 ## Playing
 
-PCSX ReARMed opens on its game list, the last game played focused. In a game,
-the pause menu has Resume, Save state, Load state, the slot (1 to 4), the disc
-(for a game on several discs: choosing it puts in the next one), Reset, Choose
-another game and Quit. Memory card 1 is saved when it changes (at most every
-10 seconds) and on leaving; it and the states stay in PCSX ReARMed's data
-folder across updates. Saving to the memory card inside a game is reliable
-only with a [BIOS](#bios) file; a save state works without one.
+PCSX ReARMed opens on its game list, the last game played focused; Quit ends
+the list (up from the first game). While a game loads, the screen says so. In
+a game, the pause menu has Resume, Save state, Load state, the slot (1 to 4),
+the disc (for a game on several discs: choosing it puts in the next one),
+Reset, Choose another game and Quit. The list and the menus are in NBT
+Manager's look, brand theme and language. Memory card 1 is saved when it
+changes (at most every 10 seconds) and on leaving; it and the states stay in
+PCSX ReARMed's data folder across updates. Saving to the memory card inside a
+game is reliable only with a [BIOS](#bios) file; a save state works without
+one.
 
 ## Controls
 
@@ -159,11 +162,11 @@ the original: the bottom button is Cross, the right one Circle.
 
 The pad is the digital one: the left stick works as the D-pad. In the menus
 the D-pad, left stick, knob or tilts move, the bottom button (push) chooses
-and the right button (BACK) goes back; LB and RB (L1, R1) jump ten games. The
-menus name the buttons of the pad in use, and a notice says when a pad is
-plugged in or removed: the iDrive controller then plays. The knob holds L1 or
-R1 for 150 ms per detent. Which pads are supported is up to NBT Manager
-(`NBTFoundry/manager: docs/gamepad-bridge.md`).
+and the right button (BACK) goes back; LB and RB (L1, R1) jump a page; a tap
+on the screen chooses too. The menus name the buttons of the pad in use, and a
+notice says when a pad is plugged in or removed: the iDrive controller then
+plays. The knob holds L1 or R1 for 150 ms per detent. Which pads are supported
+is up to NBT Manager (`NBTFoundry/manager: docs/gamepad-bridge.md`).
 
 ## Settings
 
@@ -307,6 +310,8 @@ documentation are licensed under **GPL-2.0-or-later**, as PCSX ReARMed is; see
 [LICENSE](LICENSE). The application's binary contains PCSX ReARMed, the
 libraries it bundles, the NBT App SDK (MPL-2.0) and the NBT toolchain's
 runtime, under their own licences: [legal/README.md](legal/README.md) and
-[legal/NOTICE.txt](legal/NOTICE.txt). Original NBTFoundry logos and artwork
-are MPL-2.0; copyright permission for artwork does not grant trademark rights
-or imply endorsement by BMW AG or Sony Interactive Entertainment.
+[legal/NOTICE.txt](legal/NOTICE.txt). The SDK's UI kit draws the menus with
+LVGL (MIT) and the Montserrat and Noto Sans CJK fonts (OFL-1.1). Original
+NBTFoundry logos and artwork are MPL-2.0; copyright permission for artwork
+does not grant trademark rights or imply endorsement by BMW AG or Sony
+Interactive Entertainment.
