@@ -15,14 +15,14 @@
   played with a USB gamepad laid out like the original pad, or the iDrive controller.
 </p>
 
-PCSX ReARMed's libretro core on the NBT App SDK's libretro host, with its ARM
+PCSX ReARMed's libretro core on the NBT App SDK's libretro host, with its
 dynamic recompiler: the frame scaled to the car's panel, sound through the
 car's speakers, a memory card, save states, disc swaps and a pause menu. Discs
 come from a USB stick, copied to the head unit's hard disk. Installed and
 launched through NBT Manager.
 
-**Supported head units:** BMW NBT Evo (iDrive 6). Support for the earlier NBT
-may come later.
+**Supported head units:** BMW NBT Evo (iDrive 6). The [earlier NBT](https://nbtfoundry.github.io/compatibility.html#original-nbt)
+has a separate beta build, drawn by the CPU.
 
 Part of [NBTFoundry](https://github.com/NBTFoundry):
 [manager](https://github.com/NBTFoundry/manager) ·
@@ -178,7 +178,7 @@ Changed from the phone app or NBT Manager's settings page; they apply at once.
 | Filter | sharp (crisp pixels, smoothed edges), smooth, nearest | sharp |
 | Region | auto, ntsc (60 Hz), pal (50 Hz) | auto |
 | BIOS | auto (a BIOS file when there is one), hle (PCSX ReARMed's own) | auto |
-| Dynarec | on (the ARM recompiler), off (the interpreter, slow) | on |
+| Dynarec | on (the recompiler: ARM's on NBT Evo, Lightrec on the original NBT), off (the interpreter, slow) | on |
 | GPU thread | auto, on, off: drawing on the second core | auto |
 | Frame skip | off, 1, 2 (frames not drawn between two drawn) | off |
 | Sound | on, off | on |
@@ -235,18 +235,30 @@ make vm-test                                             # the SDK's VM under QE
 pin builds, and `make test` fails when it lags. `vm-test` runs it in the SDK's
 VM, with the SDK's own `nbt-runner` (`sdk/docs/native-apps.md`, "Testing without
 a head unit", says what building it takes). `make notice` writes
-`legal/NOTICE.txt`.
+`legal/NOTICE.txt`. The package tests need the manager's `build/nbt-verify` (or
+`NBT_VERIFY`), with `--platform` for the x86 one.
+
+The original NBT (x86, `sdk/docs/native-apps.md`) runs the same sources: add
+`QNX_CPU=x86 BUILD_DIR=build/x86` to these three (`build/x86/pcsx-<version>-x86.nbt`;
+its `vm-test` needs the unit's libraries in `QNX_SCREEN_LIBDIR`). Its GPU has
+no shader compiler: the SDK's libretro host scales the frame on the CPU and
+draws the menus over it. The VM's frame times are not the car's.
 
 ### PCSX ReARMed on the NBT toolchain
 
 Upstream's own `Makefile.libretro` builds the core, unchanged, as a static
 library: in a copy of the submodule per build kind under `build/core/`
-(upstream writes its objects next to its sources and sets flags per object),
-with the ARM dynarec (`ari64`) in ARM state, the `gpu_neon` software renderer
+(upstream writes its objects next to its sources and sets flags per object).
+NBT Evo's guest has the ARM dynarec (`ari64`) in ARM state, the `gpu_neon` software renderer
 and upstream's NEON assembly (renderer, sound mixer, GTE, colour conversion;
 `-mfpu=neon` on top of the toolchain's flags, for the core only), no physical
 CD-ROM and no `dlopen`. The desktop builds use the same renderer in its C
-and SSE version. The guest needs from the stack:
+and SSE version, with the interpreter. The original NBT's guest
+(`QNX_CPU=x86`) takes upstream's own choices for i686: its x86-capable
+recompiler, Lightrec on GNU Lightning, and the renderer's C version, no ARM
+assembly. Lightrec runs without its custom memory map
+(`LIGHTREC_CUSTOM_MAP=0`: a guest has no shared memory or fixed mappings), so
+it logs "Memory map is sub-par". The guest needs from the stack:
 anonymous and executable memory for the recompiler (`mmap`, `mprotect`,
 `__clear_cache`), thread scheduling attributes and `getauxval` (NBT toolchain
 1.1.0 and the SDK's module runtime).
@@ -272,14 +284,14 @@ until upstream takes them:
 ## Releases
 
 `.github/workflows/ci.yml` runs the host tests, the same under ASan/UBSan and
-the guest build on every push and pull request. A `vX.Y.Z` tag runs
-`.github/workflows/release.yml`: NBT Manager's application release workflow
+the guest builds for both head units on every push and pull request. A `vX.Y.Z`
+tag runs `.github/workflows/release.yml`: NBT Manager's application release workflow
 builds the guest on a plain runner with the NBT toolchain (no private image),
 signs it with the apps key after a maintainer approves the run (the `release`
 environment, secret `APPS_SIGNING_KEY`, tags `v*` only) and publishes
-`pcsx-X.Y.Z.nbt`, sequence `X*1000000 + Y*1000 + Z`. `release/sdk.ref` is the
-SDK commit both build against: [SDK
-0.19.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.19.0).
+`pcsx-X.Y.Z.nbt` and `pcsx-X.Y.Z-x86.nbt` (the original NBT), sequence
+`X*1000000 + Y*1000 + Z`. `release/sdk.ref` is the SDK commit both build
+against: [SDK 0.23.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.23.0).
 
 ## To confirm on the head unit
 
@@ -291,6 +303,9 @@ SDK commit both build against: [SDK
 - Disc images read from the hard disk while playing; a disc swap.
 - The profile follows a pad plugged in and out; the iDrive controller plays
   without one.
+- The original NBT: speed on its Atom with Lightrec and the frame scaled by
+  the CPU (Show FPS; GPU thread, then Frame skip when late), sound, controls
+  and the return to iDrive.
 
 ## Layout
 

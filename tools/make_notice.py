@@ -3,7 +3,8 @@
 """Writes legal/NOTICE.txt: the notices the application's guest carries.
 
 Ours and PCSX ReARMed's licence (GPL-2.0-or-later), PCSX ReARMed's authors,
-the libraries it bundles and the guest links (read from their own files),
+the libraries it bundles and the guest links (read from their own files;
+Lightrec, GNU Lightning and TLSF in the original NBT's build only),
 the NBT App SDK (MPL-2.0) and its third-party notices (NBT_SDK_DIR, default
 ../sdk), and picolibc, which the NBT toolchain's runtime links statically
 (NBT_TOOLCHAIN, default the SDK's installed release). Run again when the
@@ -53,6 +54,13 @@ def leading_comment(path: Path) -> str:
     return "\n".join(re.sub(r"^ ?\* ?", "", line).rstrip() for line in block.strip("\n").split("\n")) + "\n"
 
 
+def tlsf_notice() -> str:
+    """TLSF's licence: the comment at the top of tlsf.h, without its marks."""
+    text = (CORE / "deps/lightrec/tlsf/tlsf.h").read_text()
+    block = text[text.index("/*") + 2 : text.index("*/")]
+    return "\n".join(re.sub(r"^\*\* ?", "", line).rstrip() for line in block.strip("\n").split("\n")) + "\n"
+
+
 def main():
     runtime = toolchain() / "share/licenses/picolibc"
     if not runtime.is_dir():
@@ -80,6 +88,17 @@ def main():
         "libretro-common, used by PCSX ReARMed (deps/libretro-common): libretro.h, "
         "features/features_cpu.c, rthreads/rthreads.c\n\n"
         + leading_comment(CORE / "deps/libretro-common/features/features_cpu.c"),
+        "Lightrec, PCSX ReARMed's MIPS recompiler in the original NBT's build (QNX_CPU=x86; "
+        "deps/lightrec)\nhttps://github.com/pcercuei/lightrec; GNU LGPL version 2.1 or later, "
+        "Copyright (C) 2014-2021 Paul Cercueil:\n\n" + (CORE / "deps/lightrec/COPYING").read_text(),
+        "TLSF, Lightrec's allocator (deps/lightrec/tlsf)\n\n" + tlsf_notice(),
+        "GNU Lightning, Lightrec's code generator in the original NBT's build (deps/lightning)\n"
+        "https://www.gnu.org/software/lightning/; GNU LGPL version 3 or later, Copyright (C) "
+        "2012-2023 Free Software Foundation, Inc. Its authors:\n\n"
+        + (CORE / "deps/lightning/AUTHORS").read_text() + RULE.lstrip("\n")
+        + (CORE / "deps/lightning/COPYING.LESSER").read_text() + RULE.lstrip("\n")
+        + "The GNU GPL version 3, which the GNU LGPL version 3 above supplements\n\n"
+        + (CORE / "deps/lightning/COPYING").read_text(),
         "MPL-2.0: the NBT App SDK (https://github.com/NBTFoundry/sdk)\n\n" + (ROOT / "LICENSES/MPL-2.0.txt").read_text(),
         sdk_notices,
         "picolibc, the C library of the NBT toolchain's runtime, linked statically "

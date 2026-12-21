@@ -75,13 +75,22 @@ CORE_ARGS_asan := DYNAREC=0 DEBUG_ASAN=1
 $(call core_lib,asan): FORCE
 	$(call core_build,asan)
 
-# The guest: the ARM dynarec (ari64) in ARM state, with the NBT toolchain's
-# flags and runtime (sdk/module/flags.mk) and NEON on top (-mfpu=neon after
-# the toolchain's VFPv3-D16: same calling convention): upstream's NEON
+# The guest, with the NBT toolchain's flags and runtime (sdk/module/flags.mk).
+# NBT Evo: the ARM dynarec (ari64) in ARM state and NEON on top (-mfpu=neon
+# after the toolchain's VFPv3-D16: same calling convention): upstream's NEON
 # assembly for the renderer, the sound mixer, the GTE and the colour
-# conversion.
-CORE_ENV_guest = CFLAGS="$(NBT_MOD_CFLAGS) -mfpu=neon $(CORE_DEFS)"
-CORE_ARGS_guest = CC="$(NBT_MOD_CC)" CXX="$(NBT_MOD_CXX)" AR="$(NBT_MOD_AR)" ARCH=arm DYNAREC=ari64 HAVE_NEON_ASM=1
+# conversion. The original NBT (QNX_CPU=x86): upstream's own choices for
+# i686, its x86-capable dynarec (lightrec, on GNU Lightning) and the
+# renderer's C version; no ARM assembly.
+ifeq ($(QNX_CPU),x86)
+CORE_GUEST_CPU_CFLAGS :=
+CORE_GUEST_CPU_ARGS := DYNAREC=lightrec LIGHTREC_CUSTOM_MAP=0
+else
+CORE_GUEST_CPU_CFLAGS := -mfpu=neon
+CORE_GUEST_CPU_ARGS := ARCH=arm DYNAREC=ari64 HAVE_NEON_ASM=1
+endif
+CORE_ENV_guest = CFLAGS="$(NBT_MOD_CFLAGS) $(CORE_GUEST_CPU_CFLAGS) $(CORE_DEFS)"
+CORE_ARGS_guest = CC="$(NBT_MOD_CC)" CXX="$(NBT_MOD_CXX)" AR="$(NBT_MOD_AR)" $(CORE_GUEST_CPU_ARGS)
 $(call core_lib,guest): FORCE | nbt-sdk-mod
 	$(call core_build,guest)
 
@@ -195,9 +204,12 @@ guest: $(GUEST_APP)
 
 # --- The guest in the SDK's VM under QEMU (no GPU, no sound: both faked;
 # sdk/docs/native-apps.md for what its nbt-runner needs): a health check, then the test disc of
-# tests/test_pcsx.py played through the ARM dynarec, which must map its
-# memory, draw frames and stop cleanly. ---
+# tests/test_pcsx.py played through the dynarec, which must start (the ARM
+# one maps its memory; with QNX_CPU=x86, BUILD_DIR=build/x86, lightrec
+# reports its memory and the frames come from the CPU path, fake-video),
+# draw frames and stop cleanly. ---
 VM_DISC := $(BUILD_DIR)/vm/Test.iso
+VM_DYNAREC := $(if $(filter x86,$(QNX_CPU)),Lightrec RAM usage,core: Mapped)
 VM_PLAY := NBT_LAUNCH=user NBT_SURFACE=5 NBT_RUNNER_FAKE_GL=1 NBT_RUNNER_FAKE_AUDIO=1 \
 	NBT_DATA_DIR=/dev/shmem NBT_FILES_DIR=/proc/boot
 
@@ -213,7 +225,7 @@ vm-test: $(NBT_SDK_RUNNER) $(GUEST_APP) $(VM_DISC)
 		-c "waitfor /none 10" -c "slay -s TERM nbt-runner" -c "waitfor /none 3" \
 		-c "$(VM_PLAY) nbt-runner --nbt-payload /proc/boot/$(notdir $(GUEST_APP)) --game Test.iso &" \
 		-c "waitfor /none 60" -c "slay -s TERM nbt-runner" -c "waitfor /none 3" \
-		-x 'stage: check' -x 'game: [0-9]*x[0-9]*, ' -x 'core: Mapped' -x 'fake-gl: closed: [1-9][0-9]* frames' \
+		-x 'stage: check' -x 'game: [0-9]*x[0-9]*, ' -x '$(VM_DYNAREC)' -x 'fake-(gl|video): closed: [1-9][0-9]* frames' \
 		-x 'core: emulation cpu=dynarec bios=hle video=ntsc .*media=disc disc=0 state_loaded=0' \
 		-x 'runner: guest exited status=0' \
 		$^
@@ -225,13 +237,15 @@ package-args:
 
 # --- The signed package (release/package.args describes it) ---
 PACKAGE_INPUT ?= $(GUEST_APP)
-PACKAGE := $(BUILD_DIR)/pcsx-$(APP_VERSION).nbt
+# QNX_CPU=x86: the original NBT's package, pcsx-<version>-x86.nbt.
+PACKAGE := $(BUILD_DIR)/pcsx-$(APP_VERSION)$(if $(filter x86,$(QNX_CPU)),-x86).nbt
+PACKAGE_PLATFORM := $(if $(filter x86,$(QNX_CPU)),--platform qnx6.5-x86)
 
 package: $(PACKAGE_INPUT)
 	@test -f "$(APP_KEY)" || { echo "APP_KEY must name the RSA signing key"; exit 1; }
 	@test -f "$(NBT_MGR_DIR)/tools/package.py" || { echo "NBT_MGR_DIR=$(NBT_MGR_DIR) has no tools/package.py"; exit 1; }
 	rm -f $(PACKAGE)
-	python3 $(NBT_MGR_DIR)/tools/package.py @release/package.args \
+	python3 $(NBT_MGR_DIR)/tools/package.py @release/package.args $(PACKAGE_PLATFORM) \
 		--version "$(APP_VERSION)" \
 		--sequence "$(APP_SEQ)" \
 		--key "$(APP_KEY)" \

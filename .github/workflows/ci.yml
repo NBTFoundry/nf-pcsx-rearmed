@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # The host build and tests (plain and with ASan/UBSan, under Xvfb) against the
 # NBTFoundry/sdk commit in release/sdk.ref, and the guest built with the NBT
-# toolchain release that SDK pins. The VM test runs locally (README).
+# toolchain release that SDK pins, for NBT Evo (arm) and the original NBT
+# (x86). The VM test runs locally (README).
 name: ci
 
 on:
@@ -46,6 +47,11 @@ jobs:
       - run: make -C app -j"$(nproc)" test-asan
 
   guest:
+    strategy:
+      fail-fast: false
+      matrix:
+        # arm: NBT Evo; x86: the original NBT, same sources.
+        cpu: [arm, x86]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -66,4 +72,7 @@ jobs:
           submodules: true
           persist-credentials: false
       - run: make -C sdk toolchain
-      - run: make -C app -j"$(nproc)" guest
+      - if: matrix.cpu == 'arm'
+        run: make -C app -j"$(nproc)" guest
+      - if: matrix.cpu == 'x86'
+        run: make -C app -j"$(nproc)" guest QNX_CPU=x86 BUILD_DIR=build/x86
