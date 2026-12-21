@@ -21,7 +21,7 @@ car's speakers, a memory card, save states, disc swaps and a pause menu. Discs
 come from a USB stick, copied to the head unit's hard disk. Installed and
 launched through NBT Manager.
 
-**Supported head units:** BMW NBT Evo (iDrive 6). The [earlier NBT](https://nbtfoundry.github.io/compatibility.html#original-nbt)
+**Supported head units:** BMW NBT Evo (iDrive 6). The [original NBT](https://nbtfoundry.github.io/compatibility.html#original-nbt)
 has a separate beta build, drawn by the CPU.
 
 Part of [NBTFoundry](https://github.com/NBTFoundry):
