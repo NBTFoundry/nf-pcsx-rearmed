@@ -21,7 +21,7 @@ car's speakers, a memory card, save states, disc swaps and a pause menu. Discs
 come from a USB stick, copied to the head unit's hard disk. Installed and
 launched through NBT Manager.
 
-**Supported head units:** BMW NBT Evo (iDrive 6). The [original NBT](https://nbtfoundry.github.io/compatibility.html#original-nbt)
+**Supported head units:** BMW NBT EVO (iDrive 6). The [NBT](https://nbtfoundry.github.io/compatibility.html#original-nbt)
 has a separate beta build, drawn by the CPU.
 
 Part of [NBTFoundry](https://github.com/NBTFoundry):
@@ -38,7 +38,7 @@ games and BIOS files you own.
 
 ## Status
 
-Runs in a car (BMW G31, NBT Evo) since 0.2.0: games play, with sound and a
+Runs in a car (BMW G31, NBT EVO) since 0.2.0: games play, with sound and a
 pad. Not run there yet: 0.2.1's faster picture and 0.2.2's saves written in
 the background. In that car, without a BIOS file, a game froze as it saved to
 its memory card: see [BIOS](#bios).
@@ -178,7 +178,7 @@ Changed from the phone app or NBT Manager's settings page; they apply at once.
 | Filter | sharp (crisp pixels, smoothed edges), smooth, nearest | sharp |
 | Region | auto, ntsc (60 Hz), pal (50 Hz) | auto |
 | BIOS | auto (a BIOS file when there is one), hle (PCSX ReARMed's own) | auto |
-| Dynarec | on (the recompiler: ARM's on NBT Evo, Lightrec on the original NBT), off (the interpreter, slow) | on |
+| Dynarec | on (the recompiler: ARM's on NBT EVO, Lightrec on the NBT), off (the interpreter, slow) | on |
 | GPU thread | auto, on, off: drawing on the second core | auto |
 | Frame skip | off, 1, 2 (frames not drawn between two drawn) | off |
 | Sound | on, off | on |
@@ -231,7 +231,7 @@ make vm-test                                             # the SDK's VM under QE
 
 `package` signs the guest with NBT Manager's packer
 (`../manager/tools/package.py`, or `NBT_MGR_DIR`), described by
-`release/package.args` (the original NBT's: `release/package-x86.args`, the same
+`release/package.args` (the NBT's: `release/package-x86.args`, the same
 with GPL-3.0-or-later); `make package-args` writes the PCSX ReARMed version the
 pin builds and the x86 file from it, and `make test` fails when either lags. `vm-test` runs it in the SDK's
 VM, with the SDK's own `nbt-runner` (`sdk/docs/native-apps.md`, "Testing without
@@ -239,7 +239,7 @@ a head unit", says what building it takes). `make notice` writes
 `legal/NOTICE.txt`. The package tests need the manager's `build/nbt-verify` (or
 `NBT_VERIFY`), with `--platform` for the x86 one.
 
-The original NBT (x86, `sdk/docs/native-apps.md`) runs the same sources: add
+The NBT (x86, `sdk/docs/native-apps.md`) runs the same sources: add
 `QNX_CPU=x86 BUILD_DIR=build/x86` to these three (`build/x86/pcsx-<version>-x86.nbt`;
 its `vm-test` needs the unit's libraries in `QNX_SCREEN_LIBDIR`). Its GPU has
 no shader compiler: the SDK's libretro host scales the frame on the CPU and
@@ -250,11 +250,11 @@ draws the menus over it. The VM's frame times are not the car's.
 Upstream's own `Makefile.libretro` builds the core, unchanged, as a static
 library: in a copy of the submodule per build kind under `build/core/`
 (upstream writes its objects next to its sources and sets flags per object).
-NBT Evo's guest has the ARM dynarec (`ari64`) in ARM state, the `gpu_neon` software renderer
+NBT EVO's guest has the ARM dynarec (`ari64`) in ARM state, the `gpu_neon` software renderer
 and upstream's NEON assembly (renderer, sound mixer, GTE, colour conversion;
 `-mfpu=neon` on top of the toolchain's flags, for the core only), no physical
 CD-ROM and no `dlopen`. The desktop builds use the same renderer in its C
-and SSE version, with the interpreter. The original NBT's guest
+and SSE version, with the interpreter. The NBT's guest
 (`QNX_CPU=x86`) takes upstream's own choices for i686: its x86-capable
 recompiler, Lightrec on GNU Lightning, and the renderer's C version, no ARM
 assembly. Lightrec runs without its custom memory map
@@ -290,7 +290,7 @@ tag runs `.github/workflows/release.yml`: NBT Manager's application release work
 builds the guest on a plain runner with the NBT toolchain (no private image),
 signs it with the apps key after a maintainer approves the run (the `release`
 environment, secret `APPS_SIGNING_KEY`, tags `v*` only) and publishes
-`pcsx-X.Y.Z.nbt` and `pcsx-X.Y.Z-x86.nbt` (the original NBT), sequence
+`pcsx-X.Y.Z.nbt` and `pcsx-X.Y.Z-x86.nbt` (the NBT), sequence
 `X*1000000 + Y*1000 + Z`. `release/sdk.ref` is the SDK commit both build
 against: [SDK 0.23.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.23.0).
 
@@ -304,7 +304,7 @@ against: [SDK 0.23.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.23.0).
 - Disc images read from the hard disk while playing; a disc swap.
 - The profile follows a pad plugged in and out; the iDrive controller plays
   without one.
-- The original NBT: speed on its Atom with Lightrec and the frame scaled by
+- The NBT: speed on its Atom with Lightrec and the frame scaled by
   the CPU (Show FPS; GPU thread, then Frame skip when late), sound, controls
   and the return to iDrive.
 
@@ -317,7 +317,7 @@ against: [SDK 0.23.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.23.0).
 | `src/controls.*` | The PlayStation layout for each pad family, the iDrive controller and the keyboard |
 | `tests/` | Controls unit test (`controls_test.cpp`), play and package tests (`test_pcsx.py`) |
 | `tools/` | PCSX ReARMed's version for the package (`package_version.py`), notices (`make_notice.py`) |
-| `release/` | The package descriptions (NBT Evo, the original NBT) and the SDK commit to build against |
+| `release/` | The package descriptions (NBT EVO, the NBT) and the SDK commit to build against |
 
 ## License
 
@@ -326,7 +326,7 @@ documentation are licensed under **GPL-2.0-or-later**, as PCSX ReARMed is; see
 [LICENSE](LICENSE). The application's binary contains PCSX ReARMed, the
 libraries it bundles, the NBT App SDK (MPL-2.0) and the NBT toolchain's
 runtime, under their own licences: [legal/README.md](legal/README.md) and
-[legal/NOTICE.txt](legal/NOTICE.txt). The original NBT's binary also links
+[legal/NOTICE.txt](legal/NOTICE.txt). The NBT's binary also links
 GNU Lightning (LGPL-3.0-or-later), so it is distributed under GPL-3.0-or-later. The SDK's UI kit draws the menus with
 LVGL (MIT) and the Montserrat and Noto Sans CJK fonts (OFL-1.1). Original
 NBTFoundry logos and artwork are MPL-2.0; copyright permission for artwork
