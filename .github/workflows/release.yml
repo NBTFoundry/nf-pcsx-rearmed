@@ -7,6 +7,7 @@
 # same sources with QNX_CPU=x86). NBT Manager's nbt-runner runs it (bridge 1.7, runner):
 # PCSX ReARMed is GPL, so a guest. The tag gives
 # the version and the sequence; release/package.args describes the package;
+# release/package-x86.args the x86 one (GPL-3.0-or-later: it links GNU Lightning);
 # release/sdk.ref names the NBTFoundry/sdk commit it builds against (ci.yml reads the
 # same file).
 name: Release
@@ -38,7 +39,7 @@ jobs:
 
   release:
     needs: pins
-    uses: NBTFoundry/manager/.github/workflows/app-release.yml@9407108545656f9f26b2f560cba42b0e5738f604 # manager 0.50.3: original NBT packages (build-x86), SDK-free nbt-verify
+    uses: NBTFoundry/manager/.github/workflows/app-release.yml@599a5e0b29dce32695edccb599fde102a70f000f # manager 0.51.0: package-args-x86 (the original NBT package's own licence)
     permissions:
       contents: write
       packages: read
@@ -50,3 +51,4 @@ jobs:
       payload: build/nbt-pcsx.guest
       build-x86: make -j"$(nproc)" guest QNX_CPU=x86 BUILD_DIR=build/x86
       payload-x86: build/x86/nbt-pcsx.guest
+      package-args-x86: release/package-x86.args

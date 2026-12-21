@@ -386,6 +386,9 @@ class PackageTest(unittest.TestCase):
         self.assertIn("\nplatform=qnx6.5-x86\n", manifest)
         self.assertIn("bridge-files=cue,bin,img,iso,chd,pbp,m3u,mdf,mds,ccd,sub,sbi,toc,cbn,exe"
                       "|2048|16384|folders=m3u,cue,ccd,mds,toc\n", manifest)
+        # GNU Lightning (LGPL-3.0-or-later) in this guest makes it GPL-3.0-or-later.
+        self.assertIn("property=Licence|GPL-3.0-or-later\n", manifest)
+        self.assertNotIn("GPL-2.0-or-later", manifest)
         usage = subprocess.run([str(VERIFY)], capture_output=True, text=True).stderr
         if "--platform" not in usage:
             self.skipTest(f"{VERIFY} predates --platform: build it again")

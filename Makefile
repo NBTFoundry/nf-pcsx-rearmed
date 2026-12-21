@@ -154,7 +154,7 @@ $(BUILD_DIR)/memory-asan: tests/memory_test.c $(call core_lib,asan)
 	$(CC) $(CORE_TEST_INC) $(ASAN_FLAGS) $^ $(LDFLAGS) $(CORE_HOST_LDLIBS) -o $@
 
 test: host $(BUILD_DIR)/memory-test
-	python3 tools/package_version.py --check release/package.args
+	python3 tools/package_version.py --check release/package.args release/package-x86.args
 	$(BUILD_DIR)/controls-test
 	$(BUILD_DIR)/memory-test
 	NBT_PCSX_APP=$(abspath $(HOST_APP)) NBT_MGR_DIR=$(abspath $(NBT_MGR_DIR)) \
@@ -230,14 +230,17 @@ vm-test: $(NBT_SDK_RUNNER) $(GUEST_APP) $(VM_DISC)
 		-x 'runner: guest exited status=0' \
 		$^
 
-# release/package.args's PCSX ReARMed version (tools/package_version.py): again
-# when the pin moves; `make test` fails until then.
+# release/package.args's PCSX ReARMed version, and release/package-x86.args
+# from it (tools/package_version.py): again when the pin or package.args
+# changes; `make test` fails until then.
 package-args:
-	python3 tools/package_version.py release/package.args
+	python3 tools/package_version.py release/package.args release/package-x86.args
 
 # --- The signed package (release/package.args describes it) ---
 PACKAGE_INPUT ?= $(GUEST_APP)
-# QNX_CPU=x86: the original NBT's package, pcsx-<version>-x86.nbt.
+# QNX_CPU=x86: the original NBT's package, pcsx-<version>-x86.nbt, described by
+# release/package-x86.args (its own licence).
+PACKAGE_ARGS := release/package$(if $(filter x86,$(QNX_CPU)),-x86).args
 PACKAGE := $(BUILD_DIR)/pcsx-$(APP_VERSION)$(if $(filter x86,$(QNX_CPU)),-x86).nbt
 PACKAGE_PLATFORM := $(if $(filter x86,$(QNX_CPU)),--platform qnx6.5-x86)
 
@@ -245,7 +248,7 @@ package: $(PACKAGE_INPUT)
 	@test -f "$(APP_KEY)" || { echo "APP_KEY must name the RSA signing key"; exit 1; }
 	@test -f "$(NBT_MGR_DIR)/tools/package.py" || { echo "NBT_MGR_DIR=$(NBT_MGR_DIR) has no tools/package.py"; exit 1; }
 	rm -f $(PACKAGE)
-	python3 $(NBT_MGR_DIR)/tools/package.py @release/package.args $(PACKAGE_PLATFORM) \
+	python3 $(NBT_MGR_DIR)/tools/package.py @$(PACKAGE_ARGS) $(PACKAGE_PLATFORM) \
 		--version "$(APP_VERSION)" \
 		--sequence "$(APP_SEQ)" \
 		--key "$(APP_KEY)" \

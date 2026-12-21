@@ -231,8 +231,9 @@ make vm-test                                             # the SDK's VM under QE
 
 `package` signs the guest with NBT Manager's packer
 (`../manager/tools/package.py`, or `NBT_MGR_DIR`), described by
-`release/package.args`; `make package-args` writes the PCSX ReARMed version the
-pin builds, and `make test` fails when it lags. `vm-test` runs it in the SDK's
+`release/package.args` (the original NBT's: `release/package-x86.args`, the same
+with GPL-3.0-or-later); `make package-args` writes the PCSX ReARMed version the
+pin builds and the x86 file from it, and `make test` fails when either lags. `vm-test` runs it in the SDK's
 VM, with the SDK's own `nbt-runner` (`sdk/docs/native-apps.md`, "Testing without
 a head unit", says what building it takes). `make notice` writes
 `legal/NOTICE.txt`. The package tests need the manager's `build/nbt-verify` (or
@@ -316,7 +317,7 @@ against: [SDK 0.23.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.23.0).
 | `src/controls.*` | The PlayStation layout for each pad family, the iDrive controller and the keyboard |
 | `tests/` | Controls unit test (`controls_test.cpp`), play and package tests (`test_pcsx.py`) |
 | `tools/` | PCSX ReARMed's version for the package (`package_version.py`), notices (`make_notice.py`) |
-| `release/` | The package description and the SDK commit to build against |
+| `release/` | The package descriptions (NBT Evo, the original NBT) and the SDK commit to build against |
 
 ## License
 
@@ -325,7 +326,8 @@ documentation are licensed under **GPL-2.0-or-later**, as PCSX ReARMed is; see
 [LICENSE](LICENSE). The application's binary contains PCSX ReARMed, the
 libraries it bundles, the NBT App SDK (MPL-2.0) and the NBT toolchain's
 runtime, under their own licences: [legal/README.md](legal/README.md) and
-[legal/NOTICE.txt](legal/NOTICE.txt). The SDK's UI kit draws the menus with
+[legal/NOTICE.txt](legal/NOTICE.txt). The original NBT's binary also links
+GNU Lightning (LGPL-3.0-or-later), so it is distributed under GPL-3.0-or-later. The SDK's UI kit draws the menus with
 LVGL (MIT) and the Montserrat and Noto Sans CJK fonts (OFL-1.1). Original
 NBTFoundry logos and artwork are MPL-2.0; copyright permission for artwork
 does not grant trademark rights or imply endorsement by BMW AG or Sony
