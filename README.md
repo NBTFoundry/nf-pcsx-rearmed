@@ -292,7 +292,7 @@ signs it with the apps key after a maintainer approves the run (the `release`
 environment, secret `APPS_SIGNING_KEY`, tags `v*` only) and publishes
 `pcsx-X.Y.Z.nbt` and `pcsx-X.Y.Z-x86.nbt` (the NBT), sequence
 `X*1000000 + Y*1000 + Z`. `release/sdk.ref` is the SDK commit both build
-against: [SDK 0.23.0](https://github.com/NBTFoundry/sdk/releases/tag/v0.23.0).
+against: [SDK 0.24.1](https://github.com/NBTFoundry/sdk/releases/tag/v0.24.1).
 
 ## To confirm on the head unit
 
