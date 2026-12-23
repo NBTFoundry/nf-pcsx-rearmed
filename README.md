@@ -23,6 +23,8 @@ launched through NBT Manager.
 
 **Supported head units:** BMW NBT EVO (iDrive 6). The [NBT](https://nbtfoundry.github.io/compatibility.html#original-nbt)
 has a separate beta build, drawn by the CPU.
+The [EntryNav2](https://nbtfoundry.github.io/compatibility.html#entrynav2)
+(beta) takes the same package as NBT EVO.
 
 Part of [NBTFoundry](https://github.com/NBTFoundry):
 [manager](https://github.com/NBTFoundry/manager) ·
